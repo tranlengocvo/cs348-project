@@ -29,3 +29,4 @@ An ERD is not required. The full DDL is in [`schema.sql`](schema.sql).
 - `idx_asset_category` on `asset(category_id)`
 - `idx_asset_assigned` on `asset(assigned_to)`
 - `idx_asset_tag_tag` on `asset_tag(tag_id)`
+- `idx_employee_name` on `employee(name, department)`

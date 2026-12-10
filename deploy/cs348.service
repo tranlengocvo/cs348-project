@@ -1,0 +1,25 @@
+[Unit]
+Description=CS 348 IT Asset Management (gunicorn)
+After=network.target
+
+[Service]
+User=cs348
+Group=cs348
+WorkingDirectory=/opt/cs348
+# SECRET_KEY and DATABASE_PATH live here, not in the code.
+EnvironmentFile=/etc/cs348.env
+# 2 worker processes = 2 requests handled at the same time, each with its
+# own SQLite connection (this is the concurrency discussed in STAGE3.md).
+# Bound to localhost only; nginx is the only thing exposed to the internet.
+ExecStart=/opt/cs348/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+Restart=always
+
+# Basic hardening: the app can only write to its data directory.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cs348
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

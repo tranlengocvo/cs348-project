@@ -12,8 +12,12 @@ import sqlite3
 
 from flask import g
 
-# Database file lives next to this script.
-DATABASE = os.path.join(os.path.dirname(__file__), "assets.db")
+# Database file location. Locally it lives next to this script; on the
+# cloud VM we set DATABASE_PATH to a directory outside the code folder
+# (see deploy/cs348.service) so redeploying code never touches the data.
+DATABASE = os.environ.get(
+    "DATABASE_PATH", os.path.join(os.path.dirname(__file__), "assets.db")
+)
 
 
 def get_db():
@@ -23,7 +27,12 @@ def get_db():
         # a transaction is opened automatically before INSERT/UPDATE/DELETE
         # so we can commit() / rollback() explicitly (see app.py
         # transactions).
-        g.db = sqlite3.connect(DATABASE, isolation_level="DEFERRED")
+        # timeout=10: if another connection (e.g. another gunicorn worker)
+        # holds the write lock, wait up to 10 s for it instead of failing
+        # immediately with "database is locked".
+        g.db = sqlite3.connect(
+            DATABASE, isolation_level="DEFERRED", timeout=10
+        )
         # Rows behave like dicts: row["first_name"] instead of row[0].
         g.db.row_factory = sqlite3.Row
         # Foreign keys are OFF by default in SQLite; turn them ON per
@@ -60,4 +69,4 @@ def init_app(app):
     @app.cli.command("init-db")
     def init_db_command():
         init_db()
-        print("Initialized the database (assets.db).")
+        print(f"Initialized the database ({DATABASE}).")

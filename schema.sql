@@ -96,3 +96,12 @@ CREATE INDEX idx_asset_assigned ON asset (assigned_to);
 -- When editing/deleting a tag we look up its asset rows; index tag_id
 -- (the PK already covers asset_id first) for the cascade and lookups.
 CREATE INDEX idx_asset_tag_tag ON asset_tag (tag_id);
+
+-- The "Assigned to" drop-down on the Add/Edit asset form runs
+--   SELECT employee_id, name, department FROM employee ORDER BY name
+-- on every page load. This index covers all three columns (employee_id
+-- is the rowid), so SQLite reads the rows already sorted from the index
+-- and never touches the table or sorts in memory.
+-- (The category and tag drop-downs are already covered by the automatic
+-- index SQLite creates for their UNIQUE "name" column.)
+CREATE INDEX idx_employee_name ON employee (name, department);

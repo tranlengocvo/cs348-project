@@ -28,8 +28,13 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 
 import db
 
+import os
+
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "cs348-dev-secret"  # needed for flash() messages
+# Needed for flash() messages. On the cloud VM the real key comes from an
+# environment variable (never committed to GitHub); the fallback is only
+# for local development.
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "cs348-dev-secret")
 db.init_app(app)
 
 # ---------------------------------------------------------------------------

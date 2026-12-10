@@ -35,7 +35,11 @@ seed.sql            Sample data.
 templates/          HTML (base, index, asset_form, report).
 DESIGN.md           Stage 2 database-design writeup.
 STAGE3.md           Stage 3: SQL injection, indexes, transactions, AI Usage.
+DEPLOY.md           Step-by-step Google Cloud (Compute Engine) deployment.
+deploy/             VM setup script, systemd service, nginx config.
 ```
+
+**Live app (Google Cloud):** `http://<VM-EXTERNAL-IP>` (see `DEPLOY.md`)
 
 ## Run It
 
