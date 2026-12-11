@@ -60,8 +60,8 @@ that fill drop-downs be supported by indexes; every one of those is covered.
 | Index | Query it supports | Where the query runs |
 |-------|-------------------|----------------------|
 | `idx_asset_purchase_date` on `asset(purchase_date)` | `... WHERE a.purchase_date >= ? AND a.purchase_date <= ?` | **Asset Report** (Req 2), "Purchased from / to" filter |
-| `idx_asset_category` on `asset(category_id)` | `... WHERE a.category_id = ?` and the join `asset → category` | **Asset Report** category filter; asset list on the home page |
-| `idx_asset_assigned` on `asset(assigned_to)` | join `asset → employee` / `WHERE assigned_to = ?` | Home page and report (show the employee name); checking FK when an employee is deleted |
+| `idx_asset_category` on `asset(category_id)` | `... WHERE a.category_id = ?` | **Asset Report**, category drop-down filter |
+| `idx_asset_assigned` on `asset(assigned_to)` | `SELECT ... FROM asset WHERE assigned_to = ?` (SQLite runs this internally to enforce the foreign key) | Foreign-key check when an employee is deleted or changed; future "assets of one employee" page. *Not* used by the report join, which looks up `employee` by its primary key. |
 | `idx_asset_tag_tag` on `asset_tag(tag_id)` | `WHERE tag_id = ?` (the composite PK starts with `asset_id`, so it can't answer this) | `ON DELETE CASCADE` / FK check when a tag is removed |
 | `idx_employee_name` on `employee(name, department)` | `SELECT employee_id, name, department FROM employee ORDER BY name` | **"Assigned to" drop-down** on the Add/Edit asset form (every load) |
 | automatic index on `category(name)` (from `UNIQUE`) | `SELECT category_id, name FROM category ORDER BY name` | **Category drop-down** on the report and the asset form |
@@ -84,7 +84,7 @@ Category drop-down   -> SCAN category USING COVERING INDEX sqlite_autoindex_cate
 Tag check-boxes      -> SCAN tag USING COVERING INDEX sqlite_autoindex_tag_1
 Employee drop-down   -> SCAN employee USING COVERING INDEX idx_employee_name
 Tag delete cascade   -> SEARCH asset_tag USING INDEX idx_asset_tag_tag (tag_id=?)
-Assets of employee   -> SEARCH asset USING INDEX idx_asset_assigned (assigned_to=?)
+FK check (employee) -> SEARCH asset USING COVERING INDEX idx_asset_assigned (assigned_to=?)
 ```
 
 Without an index the plan says `SCAN asset` (read every row) and, for
