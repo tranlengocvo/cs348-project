@@ -4,7 +4,7 @@ Application: **IT Asset Management** (Python + Flask + SQLite).
 Talking points for the Stage 3 demo. Every claim is backed by code in this
 repo or by output you can reproduce with the commands shown.
 
-- **Live app (Google Cloud Compute Engine):** `http://<VM-EXTERNAL-IP>` ← fill in after deploying (see `DEPLOY.md`)
+- **Live app (Google Cloud Compute Engine):** http://136.65.228.193/
 - **Code:** https://github.com/tranlengocvo/cs348-project
 
 ---

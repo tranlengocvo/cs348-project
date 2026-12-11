@@ -39,7 +39,7 @@ DEPLOY.md           Step-by-step Google Cloud (Compute Engine) deployment.
 deploy/             VM setup script, systemd service, nginx config.
 ```
 
-**Live app (Google Cloud):** `http://<VM-EXTERNAL-IP>` (see `DEPLOY.md`)
+**Live app (Google Cloud):** http://136.65.228.193/ (deployment steps: `DEPLOY.md`)
 
 ## Run It
 
